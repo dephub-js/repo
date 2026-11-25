@@ -32,10 +32,10 @@ Run directly via `npx` or as a global command:
 
 ```bash
 # Initialize a new GitHub repository and git workflow
-npx @dephub/repo init
+repo init
 
 # Commit, tag, and push project changes
-npx @dephub/repo push
+repo push
 
 ```
 

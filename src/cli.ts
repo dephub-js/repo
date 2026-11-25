@@ -4,14 +4,12 @@ import { confirm } from '@dephub/ask';
 import { Command, CommandError, type Types } from '@dephub/command';
 import process from 'node:process';
 
-import * as pkg from '@/pkg.js';
-
-import { checkGitIgnore, getPackageData } from './utils.js';
+import { checkGitIgnore, getPackageData } from './utils.ts';
 
 const cmd = new Command()
-  .name(pkg.name.split('/')[1] ?? 'repo')
-  .description(pkg.description)
-  .version(pkg.version);
+  .name(__PKG_NAME__.split('/')[1])
+  .description(__PKG_DESCRIPTION__)
+  .version(__PKG_VERSION__);
 
 const {
   description,
