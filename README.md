@@ -43,6 +43,6 @@ repo push
 
 ## License 📄
 
-MIT License – see [LICENSE](https://www.google.com/search?q=LICENSE) for details.
+MIT License – see [LICENSE](LICENSE) for details.
 
 **Author:** Estarlin R ([estarlincito.com](https://estarlincito.com))

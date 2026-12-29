@@ -1,14 +1,13 @@
 {
   "name": "@dephub/repo",
   "type": "module",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "CLI tool to automate GitHub repository creation and Git initialization or publishing workflows.",
   "bin": {
     "repo": "./dist/cli.js"
   },
   "scripts": {
     "prepublishOnly": "pnpm check && pnpm test && pnpm build",
-    "release": "pnpm publish",
     "docs": "lineo md 'src/**/*.ts' --outFile code.md --outDir temp",
     "test": "node --test",
     "check": "pnpm fmt && pnpm lint && pnpm check-types",
@@ -18,8 +17,7 @@
     "clean": "rm -rf dist",
     "prepack": "pnpm check && pnpm build",
     "pack": "pnpm pack",
-    "build": "vite build",
-    "dev": "vite build -w --mode development"
+    "build": "tsb build"
   },
   "keywords": [
     "cli",
@@ -59,23 +57,20 @@
     "access": "public"
   },
   "devDependencies": {
-    "@dephub/eslint-ts": "^1.0.6",
-    "@dephub/glob": "^1.0.3",
-    "@types/node": "^26.6.10",
-    "eslint": "^10.15.0",
-    "prettier": "^3.10.1",
-    "typescript": "6.0.3",
-    "vite": "^8.3.8",
-    "vite-plugin-dts": "^5.1.2"
+    "@dephub/eslint-ts": "^1.1.1",
+    "@dephub/tsb": "^1.0.4",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3"
   },
   "dependencies": {
-    "@dephub/ask": "^1.0.3",
-    "@dephub/command": "^3.0.2",
-    "@dephub/path": "^2.0.1",
-    "@dephub/read": "^1.0.5",
-    "@dephub/slug": "^1.0.5",
-    "@dephub/table": "^1.0.1",
-    "@dephub/write": "^1.0.6"
+    "@dephub/ask": "^1.0.5",
+    "@dephub/command": "^3.0.3",
+    "@dephub/read": "^1.0.8",
+    "@dephub/slug": "^1.0.6",
+    "@dephub/table": "^1.0.2",
+    "@dephub/write": "^1.0.9"
   },
   "imports": {
     "#/*": "./src/*"

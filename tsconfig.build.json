@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "exclude": ["**/*.test.ts", "node_modules", "dist"],
+  "define": {
+    "__PKG_DESCRIPTION__": "$description",
+    "__PKG_NAME__": "$name",
+    "__PKG_VERSION__": "$version"
+  }
+}

@@ -4,7 +4,7 @@ import { confirm } from '@dephub/ask';
 import { Command, CommandError, type Types } from '@dephub/command';
 import process from 'node:process';
 
-import { checkGitIgnore, getPackageData } from './utils.ts';
+import { checkGitIgnore, getLatestTag, getPackageData } from './utils.ts';
 
 const cmd = new Command()
   .name(__PKG_NAME__.split('/')[1])
@@ -19,6 +19,7 @@ const {
   repoUrl,
   version: version_,
 } = await getPackageData();
+const currentVersion = await getLatestTag();
 
 const message = `${name}@${version_}`;
 const version = `v${version_}`;
@@ -66,7 +67,7 @@ cmd
     process.stdout.write('✔ Project initialized successfully.\n');
   });
 
-cmd
+const push = cmd
   .command('push', 'Commit and push changes')
   .handler(async () => {
     const confirmed = await confirm(`🚀 Commit and push ${name}@${version_}? `);
@@ -75,12 +76,16 @@ cmd
   })
   .exec('git', ['add', '.'], inherit)
   .exec('git', ['commit', '-m', message], inherit)
-  .exec('git', ['push'], inherit)
-  .exec('git', ['tag', version], inherit)
-  .exec('git', ['push', 'origin', version], inherit)
-  .handler(() => {
-    process.stdout.write('✔ Changes pushed successfully.\n');
-  });
+  .exec('git', ['push'], inherit);
+
+if (version !== currentVersion) {
+  push.exec('git', ['tag', version], inherit);
+  push.exec('git', ['push', 'origin', version], inherit);
+}
+
+push.handler(() => {
+  process.stdout.write('✔ Changes pushed successfully.\n');
+});
 
 try {
   await cmd.run();

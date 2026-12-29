@@ -1,13 +1,14 @@
-/* eslint-disable security/detect-non-literal-fs-filename */
 import { CommandError } from '@dephub/command';
-import { path, useCwd } from '@dephub/path';
 import { readFile } from '@dephub/read';
 import { slug } from '@dephub/slug';
 import { writeFile } from '@dephub/write';
-import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { access, constants } from 'node:fs/promises';
+import path from 'node:path';
 
+/** Creates a default .gitignore file if one is not readable and writable. */
 export async function checkGitIgnore(): Promise<void> {
-  const gitignorePath = path.join(useCwd(), '.gitignore');
+  const gitignorePath = path.resolve('.gitignore');
 
   const gitignoreContent = [
     '/node_modules',
@@ -30,11 +31,38 @@ export async function checkGitIgnore(): Promise<void> {
     '/temp',
   ];
 
-  if (!existsSync(gitignorePath)) {
+  try {
+    await access(gitignorePath, constants.R_OK | constants.W_OK);
+  } catch {
     await writeFile(gitignorePath, gitignoreContent.join('\n'));
   }
 }
 
+/** Returns the latest Git tag using `git describe`, or `null` if none exists. */
+export async function getLatestTag(): Promise<null | string> {
+  let stdout = '';
+  const child = spawn('git', [
+    '--no-pager',
+    'describe',
+    '--tags',
+    '--abbrev=0',
+  ]);
+
+  child.stdout.on('data', (data) => {
+    stdout += data;
+  });
+
+  return new Promise((resolve, reject) => {
+    child.on('close', () => {
+      resolve(stdout ? stdout.trim() : null);
+    });
+    child.on('error', (err) => {
+      reject(new Error(err.message));
+    });
+  });
+}
+
+/** Reads and validates required repository and release fields from package.json. */
 export async function getPackageData(): Promise<{
   description: string;
   keywords: string[];
@@ -43,7 +71,7 @@ export async function getPackageData(): Promise<{
   repoUrl: string;
   version: string;
 }> {
-  const raw = await readFile(useCwd('package.json'), 'utf-8');
+  const raw = await readFile(path.resolve('package.json'), 'utf-8');
   const pkg = JSON.parse(raw);
 
   if (!isObject(pkg))
@@ -117,11 +145,13 @@ export async function getPackageData(): Promise<{
   };
 }
 
+/** Checks whether a value is a non-null, non-array object. */
 function isObject(value: unknown): value is Record<string, unknown> {
   if (typeof value === 'object') return true;
   return false;
 }
 
+/** Checks whether a value is a string. */
 function isString(value: unknown): value is string {
   if (typeof value === 'string') return true;
   return false;
